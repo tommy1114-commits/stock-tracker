@@ -2,7 +2,7 @@
 // STRICT POLICY: Only cache App Shell assets (HTML, JS, CSS, SVG).
 // NEVER cache private Google Sheets API responses or user authorization tokens.
 
-const CACHE_NAME = 'portfolio-pwa-v2';
+const CACHE_NAME = 'portfolio-pwa-v5';
 const APP_SHELL = [
   './',
   './index.html',
