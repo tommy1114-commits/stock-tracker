@@ -2,6 +2,7 @@
   'use strict';
 
   const apiUrl = 'https://api.finmindtrade.com/api/v4/data';
+  const holdingsImportKey = 'portfolio_tracker_tw_watchlist_holdings_imported';
   const watchlistKey = 'portfolio_tracker_tw_watchlist_v1';
   const symbolPattern = /^\d{4,6}[A-Z]?$/;
   const ranges = [
@@ -310,6 +311,7 @@
   }
 
   class Watchlist extends HTMLElement {
+    static observedAttributes = ['data-current-holdings'];
     constructor() {
       super();
       this.attachShadow({ mode: 'open' }).innerHTML = '<style>' + styles +
@@ -337,6 +339,7 @@
     connectedCallback() {
       this.refresh();
       window.addEventListener('storage', this.onStorage);
+      this.importHoldings();
     }
 
     disconnectedCallback() {
@@ -366,6 +369,38 @@
       this.items = items;
       this.renderRows();
       return true;
+    }
+
+    attributeChangedCallback() {
+      if (this.isConnected) this.importHoldings();
+    }
+
+    importHoldings() {
+      const source = this.getAttribute('data-current-holdings');
+      if (!source) return;
+      try {
+        if (localStorage.getItem(holdingsImportKey) === '1') return;
+        const holdings = JSON.parse(source);
+        if (!Array.isArray(holdings)) return;
+        const current = holdings.filter(item => item && typeof item.symbol === 'string' &&
+          symbolPattern.test(item.symbol) && typeof item.name === 'string');
+        if (!current.length) return;
+
+        this.refresh();
+        const combined = new Map(this.items.map(item => [item.symbol, item]));
+        let added = 0;
+        for (const item of current) {
+          if (combined.has(item.symbol)) continue;
+          combined.set(item.symbol, { symbol: item.symbol, name: item.name });
+          added++;
+        }
+        if (added && !this.save([...combined.values()])) return;
+
+        localStorage.setItem(holdingsImportKey, '1');
+        if (added) this.message.textContent = '已加入 ' + added + ' 檔目前持股。';
+      } catch {
+        this.message.textContent = '無法將目前持股加入自選追蹤。';
+      }
     }
 
     async add() {

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'portfolio-pwa-v6';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './market-trends.js?v=1'];
+const CACHE_NAME = 'portfolio-pwa-v7';
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './market-trends.js?v=2'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
